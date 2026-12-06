@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"github.com/gookit/color"
+	"github.com/jesseduffield/lazygit/pkg/gui/glyphs"
 	"github.com/jesseduffield/lazygit/pkg/gui/style"
 )
 
@@ -90,12 +91,35 @@ func (cell *Cell) boxDrawingChars() (string, string) {
 	first, second := getBoxDrawingChars(cell.up != noLine, cell.down != noLine, cell.left, cell.right)
 	switch cell.cellType {
 	case COMMIT:
-		return string(CommitSymbol), second
+		first = string(glyphs.Commit)
 	case MERGE:
-		return string(MergeSymbol), second
-	default:
-		return first, second
+		first = string(glyphs.Merge)
 	}
+	if glyphs.IsASCII() {
+		return asciiBoxChar(first), asciiBoxChar(second)
+	}
+	return first, second
+}
+
+var asciiBoxChars = map[string]string{
+	"│": "|",
+	"─": "-",
+	"┴": "-",
+	"┬": "-",
+	"╯": "'",
+	"╰": "'",
+	"╮": ".",
+	"╭": ".",
+	"╵": "|",
+	"╷": "|",
+	"╶": "-",
+}
+
+func asciiBoxChar(char string) string {
+	if replacement, ok := asciiBoxChars[char]; ok {
+		return replacement
+	}
+	return char
 }
 
 type rgbCacheKey struct {

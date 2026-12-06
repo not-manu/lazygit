@@ -31,6 +31,8 @@ var (
 
 	OptionsColor gocui.Attribute
 
+	GocuiPopupBgColor = gocui.ColorDefault
+
 	// SelectedLineBgColor is the background color for the selected line
 	SelectedLineBgColor = style.New()
 	// InactiveViewSelectedLineBgColor is the background color for the selected line if the view doesn't have the focus
@@ -76,4 +78,9 @@ func UpdateTheme(themeConfig config.ThemeConfig) {
 
 	DefaultTextColor = GetTextStyle(themeConfig.DefaultFgColor, false)
 	GocuiDefaultTextColor = GetGocuiStyle(themeConfig.DefaultFgColor)
+
+	GocuiPopupBgColor = gocui.ColorDefault
+	if len(themeConfig.PopupBgColor) > 0 {
+		GocuiPopupBgColor = GetGocuiStyle(themeConfig.PopupBgColor)
+	}
 }

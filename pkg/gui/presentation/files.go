@@ -8,15 +8,11 @@ import (
 	"github.com/jesseduffield/lazygit/pkg/commands/patch"
 	"github.com/jesseduffield/lazygit/pkg/config"
 	"github.com/jesseduffield/lazygit/pkg/gui/filetree"
+	"github.com/jesseduffield/lazygit/pkg/gui/glyphs"
 	"github.com/jesseduffield/lazygit/pkg/gui/presentation/icons"
 	"github.com/jesseduffield/lazygit/pkg/gui/style"
 	"github.com/jesseduffield/lazygit/pkg/theme"
 	"github.com/jesseduffield/lazygit/pkg/utils"
-)
-
-const (
-	EXPANDED_ARROW  = "▼"
-	COLLAPSED_ARROW = "▶"
 )
 
 func RenderFileTree(
@@ -141,9 +137,9 @@ func getFileLine(
 
 	if file == nil {
 		output += indentation + ""
-		arrow := EXPANDED_ARROW
+		arrow := glyphs.Expanded
 		if isCollapsed {
-			arrow = COLLAPSED_ARROW
+			arrow = glyphs.Collapsed
 		}
 
 		arrowStyle := nameColor
@@ -245,9 +241,9 @@ func getCommitFileLine(
 	}
 
 	if isDirectory {
-		arrow := EXPANDED_ARROW
+		arrow := glyphs.Expanded
 		if isCollapsed {
-			arrow = COLLAPSED_ARROW
+			arrow = glyphs.Collapsed
 		}
 
 		output += nameColor.Sprint(arrow) + " "
@@ -320,7 +316,7 @@ func fileNameAtDepth(node *filetree.Node[models.File], depth int, showRootItem b
 			prevName = join(splitPrevName[depth:])
 		}
 
-		return prevName + " → " + name
+		return prevName + glyphs.RenamedTo + name
 	}
 
 	return name
@@ -348,7 +344,7 @@ func commitFileNameAtDepth(node *filetree.Node[models.CommitFile], depth int) st
 			prevName = join(splitPrevName[depth:])
 		}
 
-		return prevName + " → " + name
+		return prevName + glyphs.RenamedTo + name
 	}
 
 	return name

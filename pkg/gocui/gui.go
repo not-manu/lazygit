@@ -145,6 +145,8 @@ type Gui struct {
 	replayedEvents replayedEvents
 	playRecording  bool
 
+	ScrollbarRune rune
+
 	tabClickBindings         []*tabClickBinding
 	viewMouseBindings        []*ViewMouseBinding
 	lastClick                *clickInfo
@@ -1335,7 +1337,7 @@ func (g *Gui) drawFrameEdges(v *View, fgColor, bgColor Attribute) {
 			g.SetRune(v.x0, y, runeV, fgColor, bgColor)
 		}
 		if v.x1 > -1 && v.x1 < g.maxX {
-			runeToPrint := calcScrollbarRune(showScrollbar, realScrollbarStart, realScrollbarEnd, y, runeV)
+			runeToPrint := calcScrollbarRune(showScrollbar, realScrollbarStart, realScrollbarEnd, y, runeV, g.ScrollbarRune)
 
 			g.SetRune(v.x1, y, runeToPrint, fgColor, bgColor)
 		}
@@ -1343,10 +1345,13 @@ func (g *Gui) drawFrameEdges(v *View, fgColor, bgColor Attribute) {
 }
 
 func calcScrollbarRune(
-	showScrollbar bool, scrollbarStart int, scrollbarEnd int, position int, runeV rune,
+	showScrollbar bool, scrollbarStart int, scrollbarEnd int, position int, runeV rune, scrollbarRune rune,
 ) rune {
 	if showScrollbar && (position >= scrollbarStart && position <= scrollbarEnd) {
-		return '▐'
+		if scrollbarRune == 0 {
+			return '▐'
+		}
+		return scrollbarRune
 	}
 
 	return runeV
@@ -1442,8 +1447,12 @@ func corner(v *View, directions byte) rune {
 func (g *Gui) drawFrameCorners(v *View, fgColor, bgColor Attribute) {
 	if v.y0 == v.y1 {
 		if !g.SupportOverlaps && v.x0 >= 0 && v.x1 >= 0 && v.y0 >= 0 && v.x0 < g.maxX && v.x1 < g.maxX && v.y0 < g.maxY {
-			g.SetRune(v.x0, v.y0, '╶', fgColor, bgColor)
-			g.SetRune(v.x1, v.y0, '╴', fgColor, bgColor)
+			left, right := '╶', '╴'
+			if len(v.FrameRunes) > 0 && (v.FrameRunes[0] == ' ' || v.FrameRunes[0] == '-') {
+				left, right = v.FrameRunes[0], v.FrameRunes[0]
+			}
+			g.SetRune(v.x0, v.y0, left, fgColor, bgColor)
+			g.SetRune(v.x1, v.y0, right, fgColor, bgColor)
 		}
 		return
 	}
@@ -1748,6 +1757,9 @@ func (g *Gui) draw(v *View) {
 			} else {
 				frameColor = g.FrameColor
 			}
+		}
+		if v.BgColor != ColorDefault {
+			bgColor = v.BgColor
 		}
 
 		g.drawFrameEdges(v, frameColor, bgColor)

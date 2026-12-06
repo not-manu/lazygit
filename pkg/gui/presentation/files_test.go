@@ -10,6 +10,7 @@ import (
 	"github.com/jesseduffield/lazygit/pkg/common"
 	"github.com/jesseduffield/lazygit/pkg/config"
 	"github.com/jesseduffield/lazygit/pkg/gui/filetree"
+	"github.com/jesseduffield/lazygit/pkg/gui/glyphs"
 	"github.com/jesseduffield/lazygit/pkg/utils"
 	"github.com/stretchr/testify/assert"
 	"github.com/xo/terminfo"
@@ -127,6 +128,32 @@ M  file1
 			assert.EqualValues(t, s.expected, result)
 		})
 	}
+}
+
+func TestRenderFileTreeASCII(t *testing.T) {
+	oldColorLevel := color.ForceSetColorLevel(terminfo.ColorLevelNone)
+	defer color.ForceSetColorLevel(oldColorLevel)
+	glyphs.SetASCII(true)
+	defer glyphs.SetASCII(false)
+
+	files := []*models.File{
+		{Path: "dir1/file2", ShortStatus: "M ", HasUnstagedChanges: true},
+		{Path: "dir2/file3", ShortStatus: " M", HasStagedChanges: true},
+		{Path: "dir2/new", PreviousPath: "dir2/old", ShortStatus: "R ", HasStagedChanges: true},
+	}
+	common := common.NewDummyCommon()
+	common.UserConfig().Gui.ShowRootItemInFileTree = false
+	viewModel := filetree.NewFileTree(func() []*models.File { return files }, common, true)
+	viewModel.SetTree()
+	viewModel.ToggleCollapsed("dir1")
+
+	result := RenderFileTree(viewModel, nil, false, false, &config.CustomIconsConfig{}, false)
+	assert.EqualValues(t, []string{
+		"+ dir1",
+		"- dir2",
+		"   M file3",
+		"  R  old -> new",
+	}, result)
 }
 
 func TestRenderCommitFileTree(t *testing.T) {

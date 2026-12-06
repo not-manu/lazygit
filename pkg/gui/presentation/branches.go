@@ -10,6 +10,7 @@ import (
 	"github.com/jesseduffield/lazygit/pkg/commands/git_commands"
 	"github.com/jesseduffield/lazygit/pkg/commands/models"
 	"github.com/jesseduffield/lazygit/pkg/config"
+	"github.com/jesseduffield/lazygit/pkg/gui/glyphs"
 	"github.com/jesseduffield/lazygit/pkg/gui/presentation/icons"
 	"github.com/jesseduffield/lazygit/pkg/gui/style"
 	"github.com/jesseduffield/lazygit/pkg/gui/types"
@@ -149,7 +150,7 @@ func getBranchDisplayStrings(
 		if icons.IsIconEnabled() {
 			prIcon = icons.IconForRemoteUrl(pr.Url)
 		} else {
-			prIcon = "●"
+			prIcon = glyphs.PullRequest
 		}
 		coloredPrIcon = WithPrColor(pr.State, prIcon, false)
 		if pr.State == "OPEN" {
@@ -221,7 +222,7 @@ func BranchStatus(
 		if branch.UpstreamGone {
 			result = style.FgRed.Sprint(tr.UpstreamGone)
 		} else if branch.MatchesUpstream() {
-			result = style.FgGreen.Sprint("✓")
+			result = style.FgGreen.Sprint(glyphs.UpToDate)
 		} else if branch.RemoteBranchNotStoredLocally() {
 			result = style.FgMagenta.Sprint("?")
 		} else if branch.IsBehindForPull() && branch.IsAheadForPull() {
@@ -230,11 +231,11 @@ func BranchStatus(
 			// divergence. Dim it to set it apart from a branch whose
 			// divergence needs a decision.
 			divergenceStyle := lo.Ternary(branch.UpstreamRewritten.Load(), dimYellow, style.FgYellow)
-			result = divergenceStyle.Sprintf("↓%s↑%s", branch.BehindForPull, branch.AheadForPull)
+			result = divergenceStyle.Sprintf("%s%s%s%s", glyphs.Behind, branch.BehindForPull, glyphs.Ahead, branch.AheadForPull)
 		} else if branch.IsBehindForPull() {
-			result = style.FgYellow.Sprintf("↓%s", branch.BehindForPull)
+			result = style.FgYellow.Sprintf("%s%s", glyphs.Behind, branch.BehindForPull)
 		} else if branch.IsAheadForPull() {
-			result = style.FgYellow.Sprintf("↑%s", branch.AheadForPull)
+			result = style.FgYellow.Sprintf("%s%s", glyphs.Ahead, branch.AheadForPull)
 		}
 	}
 
@@ -252,9 +253,9 @@ func divergenceStr(
 		behind := branch.BehindBaseBranch.Load()
 		if behind != 0 {
 			if userConfig.Gui.ShowDivergenceFromBaseBranch == "arrowAndNumber" {
-				result += fmt.Sprintf("↓%d", behind)
+				result += fmt.Sprintf("%s%d", glyphs.Behind, behind)
 			} else {
-				result += "↓"
+				result += glyphs.Behind
 			}
 		}
 	}
@@ -334,15 +335,15 @@ func coloredPullRequestStateText(state string) string {
 func checksStatePresentation(state string, tr *i18n.TranslationSet) (string, string, style.TextStyle) {
 	switch state {
 	case "SUCCESS":
-		return "✓", tr.PullRequestChecksPassing, style.FgGreen
+		return glyphs.Passing, tr.PullRequestChecksPassing, style.FgGreen
 	case "PENDING":
-		return "●", tr.PullRequestChecksPending, style.FgYellow
+		return glyphs.Pending, tr.PullRequestChecksPending, style.FgYellow
 	case "FAILURE":
-		return "✗", tr.PullRequestChecksFailing, style.FgRed
+		return glyphs.Failing, tr.PullRequestChecksFailing, style.FgRed
 	case "ERROR":
 		return "!", tr.PullRequestChecksError, style.FgRed
 	case "EXPECTED":
-		return "○", tr.PullRequestChecksExpected, style.FgDefault
+		return glyphs.Expected, tr.PullRequestChecksExpected, style.FgDefault
 	default:
 		return "", "", style.Nothing
 	}

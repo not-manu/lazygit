@@ -7,6 +7,7 @@ import (
 	"github.com/jesseduffield/lazygit/pkg/config"
 	"github.com/jesseduffield/lazygit/pkg/gocui"
 	"github.com/jesseduffield/lazygit/pkg/gui/context"
+	"github.com/jesseduffield/lazygit/pkg/gui/glyphs"
 	"github.com/jesseduffield/lazygit/pkg/theme"
 	"github.com/samber/lo"
 )
@@ -169,11 +170,7 @@ func (gui *Gui) createAllViews() error {
 	gui.Views.Main.SelectedLineColorWidth = 2
 	gui.Views.Secondary.SelectedLineColorWidth = 2
 
-	// A tick, for the lines of a commit's diff that are in the custom patch being
-	// built. A plus would collide with a diff's own plus column.
-	gui.Views.Main.InclusionGutterMarker = "✓"
 	gui.Views.Main.InclusionGutterMarkerColor = gocui.ColorGreen
-	gui.Views.Secondary.InclusionGutterMarker = "✓"
 	gui.Views.Secondary.InclusionGutterMarkerColor = gocui.ColorGreen
 
 	return nil
@@ -203,7 +200,15 @@ func (gui *Gui) configureViewProperties() {
 	case "bold":
 		frameRunes = []rune{'━', '┃', '┏', '┓', '┗', '┛'}
 		teeLeft, teeRight = '┣', '┫'
+	case "ascii":
+		frameRunes = []rune{'-', '|', '+', '+', '+', '+'}
+		teeLeft, teeRight = '+', '+'
 	}
+
+	// A tick, for the lines of a commit's diff that are in the custom patch being
+	// built. A plus would collide with a diff's own plus column.
+	gui.Views.Main.InclusionGutterMarker = glyphs.Selected
+	gui.Views.Secondary.InclusionGutterMarker = glyphs.Selected
 
 	for _, mapping := range gui.orderedViewNameMappings() {
 		(*mapping.viewPtr).FrameRunes = frameRunes
@@ -213,6 +218,15 @@ func (gui *Gui) configureViewProperties() {
 		(*mapping.viewPtr).SelFgColor = gui.g.SelFgColor
 		(*mapping.viewPtr).InactiveViewSelBgColor = theme.GocuiInactiveViewSelectedLineBgColor
 		(*mapping.viewPtr).SelTextColor = theme.GocuiSelectedLineFgColor
+	}
+
+	if theme.GocuiPopupBgColor != gocui.ColorDefault {
+		for _, view := range []*gocui.View{
+			gui.Views.CommitMessage, gui.Views.CommitDescription, gui.Views.Menu, gui.Views.MenuFilterFrame,
+			gui.Views.MenuFilter, gui.Views.Suggestions, gui.Views.Confirmation, gui.Views.Prompt, gui.Views.Tooltip,
+		} {
+			view.BgColor = theme.GocuiPopupBgColor
+		}
 	}
 
 	gui.Views.MenuFilterFrame.FrameRunes = frameRunesWithTopCorners(frameRunes, teeLeft, teeRight)

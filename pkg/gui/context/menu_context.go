@@ -6,6 +6,7 @@ import (
 
 	"github.com/jesseduffield/lazygit/pkg/config"
 	"github.com/jesseduffield/lazygit/pkg/gocui"
+	"github.com/jesseduffield/lazygit/pkg/gui/glyphs"
 	"github.com/jesseduffield/lazygit/pkg/gui/style"
 	"github.com/jesseduffield/lazygit/pkg/gui/types"
 	"github.com/jesseduffield/lazygit/pkg/utils"
@@ -191,11 +192,11 @@ func (self *MenuViewModel) GetDisplayStrings(_ int, _ int) [][]string {
 		case types.MenuWidgetNone:
 			// do nothing
 		case types.MenuWidgetRadioButtonSelected:
-			checkMark = "(•)"
+			checkMark = "(" + glyphs.RadioOn + ")"
 		case types.MenuWidgetRadioButtonUnselected:
 			checkMark = "( )"
 		case types.MenuWidgetCheckboxSelected:
-			checkMark = "[✓]"
+			checkMark = "[" + glyphs.Selected + "]"
 		case types.MenuWidgetCheckboxUnselected:
 			checkMark = "[ ]"
 		}
