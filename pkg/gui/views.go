@@ -220,6 +220,15 @@ func (gui *Gui) configureViewProperties() {
 		(*mapping.viewPtr).SelTextColor = theme.GocuiSelectedLineFgColor
 	}
 
+	if theme.GocuiPopupBgColor != gocui.ColorDefault {
+		for _, view := range []*gocui.View{
+			gui.Views.CommitMessage, gui.Views.CommitDescription, gui.Views.Menu, gui.Views.MenuFilterFrame,
+			gui.Views.MenuFilter, gui.Views.Suggestions, gui.Views.Confirmation, gui.Views.Prompt, gui.Views.Tooltip,
+		} {
+			view.BgColor = theme.GocuiPopupBgColor
+		}
+	}
+
 	gui.Views.MenuFilterFrame.FrameRunes = frameRunesWithTopCorners(frameRunes, teeLeft, teeRight)
 
 	gui.c.SetViewContent(gui.Views.SearchPrefix, gui.c.Tr.SearchPrefix)

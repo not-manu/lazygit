@@ -870,6 +870,14 @@
                 "default"
               ]
             },
+            "popupBgColor": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true,
+              "description": "Background color of popups: menus, prompts, confirmations and the commit message editor.\nDefault: the terminal's background."
+            },
             "authorColors": {
               "additionalProperties": {
                 "type": "string"
@@ -1001,6 +1009,14 @@
               "uniqueItems": true,
               "description": "Default text color"
             },
+            "popupBgColor": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true,
+              "description": "Background color of popups: menus, prompts, confirmations and the commit message editor.\nDefault: the terminal's background."
+            },
             "authorColors": {
               "additionalProperties": {
                 "type": "string"
@@ -1131,6 +1147,14 @@
               "minItems": 1,
               "uniqueItems": true,
               "description": "Default text color"
+            },
+            "popupBgColor": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true,
+              "description": "Background color of popups: menus, prompts, confirmations and the commit message editor.\nDefault: the terminal's background."
             },
             "authorColors": {
               "additionalProperties": {

@@ -232,6 +232,11 @@ gui:
     defaultFgColor:
       - default
 
+    # Background color of popups: menus, prompts, confirmations and the commit
+    # message editor.
+    # Default: the terminal's background.
+    popupBgColor: []
+
     # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-author-color
     authorColors: {}
 

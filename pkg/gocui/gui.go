@@ -1758,6 +1758,9 @@ func (g *Gui) draw(v *View) {
 				frameColor = g.FrameColor
 			}
 		}
+		if v.BgColor != ColorDefault {
+			bgColor = v.BgColor
+		}
 
 		g.drawFrameEdges(v, frameColor, bgColor)
 		g.drawFrameCorners(v, frameColor, bgColor)
