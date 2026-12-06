@@ -521,7 +521,7 @@ func (gui *Gui) onUserConfigLoaded() error {
 	glyphs.SetASCII(userConfig.Gui.AsciiGlyphs)
 	gui.g.ScrollbarRune = glyphs.Scrollbar
 	if glyphs.IsASCII() && userConfig.Gui.Border == "hidden" {
-		gui.g.ScrollbarRune = '|'
+		gui.g.ScrollbarRune = ' '
 	}
 	gui.applyTheme()
 	gui.configureViewProperties()

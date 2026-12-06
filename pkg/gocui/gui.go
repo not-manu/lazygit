@@ -1447,8 +1447,12 @@ func corner(v *View, directions byte) rune {
 func (g *Gui) drawFrameCorners(v *View, fgColor, bgColor Attribute) {
 	if v.y0 == v.y1 {
 		if !g.SupportOverlaps && v.x0 >= 0 && v.x1 >= 0 && v.y0 >= 0 && v.x0 < g.maxX && v.x1 < g.maxX && v.y0 < g.maxY {
-			g.SetRune(v.x0, v.y0, '╶', fgColor, bgColor)
-			g.SetRune(v.x1, v.y0, '╴', fgColor, bgColor)
+			left, right := '╶', '╴'
+			if len(v.FrameRunes) > 0 && (v.FrameRunes[0] == ' ' || v.FrameRunes[0] == '-') {
+				left, right = v.FrameRunes[0], v.FrameRunes[0]
+			}
+			g.SetRune(v.x0, v.y0, left, fgColor, bgColor)
+			g.SetRune(v.x1, v.y0, right, fgColor, bgColor)
 		}
 		return
 	}
