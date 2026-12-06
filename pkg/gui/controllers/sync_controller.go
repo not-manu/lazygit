@@ -417,16 +417,16 @@ func (self *SyncController) pushAux(currentBranch *models.Branch, opts pushOpts)
 		if opts.upstreamBranch != "" {
 			refspecs = append(refspecs, fmt.Sprintf("refs/heads/%s:%s", currentBranch.Name, opts.upstreamBranch))
 		}
-		err := self.c.Git().Sync.Push(
-			task,
-			git_commands.PushOpts{
-				Force:          opts.force,
-				ForceWithLease: opts.forceWithLease,
-				SetUpstream:    opts.setUpstream,
-				Remote:         opts.upstreamRemote,
-				Refspecs:       refspecs,
-			})
-		if err != nil {
+		pushes := append([]git_commands.PushOpts{{
+			Force:          opts.force,
+			ForceWithLease: opts.forceWithLease,
+			SetUpstream:    opts.setUpstream,
+			Remote:         opts.upstreamRemote,
+			Refspecs:       refspecs,
+		}}, pushOptsForBranches(opts.branchesBelow, opts.forceWithLeaseBelow)...)
+
+		failedPush, err := self.runPushes(task, append([]*models.Branch{currentBranch}, opts.branchesBelow...), pushes)
+		if failedPush == 1 {
 			if !opts.force && !opts.forceWithLease && strings.Contains(err.Error(), "Updates were rejected") {
 				if opts.remoteBranchStoredLocally {
 					return errors.New(self.c.Tr.UpdatesRejected)
@@ -451,7 +451,6 @@ func (self *SyncController) pushAux(currentBranch *models.Branch, opts pushOpts)
 			return err
 		}
 
-		err = self.pushBranches(task, opts.branchesBelow, opts.forceWithLeaseBelow)
 		self.c.RefreshFromWorker(types.RefreshOptions{})
 		return err
 	})
@@ -462,7 +461,7 @@ func (self *SyncController) pushAux(currentBranch *models.Branch, opts pushOpts)
 func (self *SyncController) pushBranchesAux(currentBranch *models.Branch, branchesBelow []*models.Branch, forceWithLease bool) error {
 	return self.withPushingStatus(currentBranch, branchesBelow, func(task gocui.Task) error {
 		branches := append([]*models.Branch{currentBranch}, branchesBelow...)
-		err := self.pushBranches(task, branches, forceWithLease)
+		_, err := self.runPushes(task, branches, pushOptsForBranches(branches, forceWithLease))
 		self.c.RefreshFromWorker(types.RefreshOptions{})
 		return err
 	})
@@ -478,24 +477,37 @@ func (self *SyncController) withPushingStatus(currentBranch *models.Branch, othe
 	})
 }
 
-// Pushes the branches to their push destinations, one command per remote
-func (self *SyncController) pushBranches(task gocui.Task, branches []*models.Branch, forceWithLease bool) error {
+func pushOptsForBranches(branches []*models.Branch, forceWithLease bool) []git_commands.PushOpts {
 	remotes := lo.Uniq(lo.Map(branches, func(branch *models.Branch, _ int) string { return branch.PushRemote }))
-	for _, remote := range remotes {
-		refspecs := lo.FilterMap(branches, func(branch *models.Branch, _ int) (string, bool) {
-			return fmt.Sprintf("refs/heads/%s:refs/heads/%s", branch.Name, branch.PushBranch), branch.PushRemote == remote
-		})
-		err := self.c.Git().Sync.Push(task, git_commands.PushOpts{
+	return lo.Map(remotes, func(remote string, _ int) git_commands.PushOpts {
+		return git_commands.PushOpts{
 			ForceWithLease: forceWithLease,
 			Remote:         remote,
-			Refspecs:       refspecs,
-		})
-		if err != nil {
-			return err
+			Refspecs: lo.FilterMap(branches, func(branch *models.Branch, _ int) (string, bool) {
+				return fmt.Sprintf("refs/heads/%s:refs/heads/%s", branch.Name, branch.PushBranch), branch.PushRemote == remote
+			}),
+		}
+	})
+}
+
+func (self *SyncController) runPushes(task gocui.Task, branches []*models.Branch, pushes []git_commands.PushOpts) (int, error) {
+	if self.c.UserConfig().Git.PushInBackground {
+		branchNames := lo.Map(branches, func(branch *models.Branch, _ int) string { return branch.Name })
+		err := self.c.Git().Sync.PushInBackground(branchNames, pushes)
+		var pushErr *git_commands.BackgroundPushError
+		if errors.As(err, &pushErr) {
+			return pushErr.FailedPush, err
+		}
+		return 0, err
+	}
+
+	for i, push := range pushes {
+		if err := self.c.Git().Sync.Push(task, push); err != nil {
+			return i + 1, err
 		}
 	}
 
-	return nil
+	return 0, nil
 }
 
 func (self *SyncController) requestToForcePush(currentBranch *models.Branch, opts pushOpts) error {

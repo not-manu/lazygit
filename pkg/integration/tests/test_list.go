@@ -611,6 +611,8 @@ var tests = []*components.IntegrationTest{
 	sync.PushAndAutoSetUpstream,
 	sync.PushAndSetUpstream,
 	sync.PushFollowTags,
+	sync.PushInBackground,
+	sync.PushInBackgroundRejected,
 	sync.PushNoFollowTags,
 	sync.PushStackedBranches,
 	sync.PushStackedBranchesCurrentWithoutUpstream,

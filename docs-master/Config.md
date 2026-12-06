@@ -528,6 +528,12 @@ git:
   # If true, do not allow force pushes
   disableForcePushing: false
 
+  # If true, pushes run detached from lazygit, so that they finish even if lazygit
+  # is closed. A push still running when lazygit starts is shown as in progress.
+  # Detached pushes can't ask for credentials, so they fail if git needs to prompt
+  # for them.
+  pushInBackground: false
+
   # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#predefined-commit-message-prefix
   commitPrefix: []
 
