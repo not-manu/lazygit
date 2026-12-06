@@ -356,6 +356,8 @@ type GitConfig struct {
 	OverrideGpg bool `yaml:"overrideGpg"`
 	// If true, do not allow force pushes
 	DisableForcePushing bool `yaml:"disableForcePushing"`
+	// If true, pushes run detached from lazygit, so that they finish even if lazygit is closed. A push still running when lazygit starts is shown as in progress. Detached pushes can't ask for credentials, so they fail if git needs to prompt for them.
+	PushInBackground bool `yaml:"pushInBackground"`
 	// See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#predefined-commit-message-prefix
 	CommitPrefix []CommitPrefixConfig `yaml:"commitPrefix"`
 	// See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#predefined-commit-message-prefix
@@ -991,6 +993,7 @@ func GetDefaultConfigForPlatform(platform string) *UserConfig {
 			DiffContextSize:              3,
 			RenameSimilarityThreshold:    50,
 			DisableForcePushing:          false,
+			PushInBackground:             false,
 			CommitPrefixes:               map[string][]CommitPrefixConfig(nil),
 			BranchPrefix:                 "",
 			ParseEmoji:                   false,

@@ -32,21 +32,27 @@ type PushOpts struct {
 	Refspecs []string
 }
 
-func (self *SyncCommands) PushCmdObj(task gocui.Task, opts PushOpts) (*oscommands.CmdObj, error) {
+func (self *SyncCommands) pushArgv(opts PushOpts) ([]string, error) {
 	if len(opts.Refspecs) > 0 && opts.Remote == "" {
 		return nil, errors.New(self.Tr.MustSpecifyOriginError)
 	}
 
-	cmdArgs := NewGitCmd("push").
+	return NewGitCmd("push").
 		ArgIf(opts.Force, "--force").
 		ArgIf(opts.ForceWithLease, "--force-with-lease").
 		ArgIf(opts.SetUpstream, "--set-upstream").
 		ArgIf(opts.Remote != "", opts.Remote).
 		Arg(opts.Refspecs...).
-		ToArgv()
+		ToArgv(), nil
+}
 
-	cmdObj := self.cmd.New(cmdArgs).PromptOnCredentialRequest(task)
-	return cmdObj, nil
+func (self *SyncCommands) PushCmdObj(task gocui.Task, opts PushOpts) (*oscommands.CmdObj, error) {
+	cmdArgs, err := self.pushArgv(opts)
+	if err != nil {
+		return nil, err
+	}
+
+	return self.cmd.New(cmdArgs).PromptOnCredentialRequest(task), nil
 }
 
 func (self *SyncCommands) Push(task gocui.Task, opts PushOpts) error {

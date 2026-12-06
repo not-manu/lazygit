@@ -58,6 +58,8 @@ type RefreshHelper struct {
 
 	tagChecksPollScheduled atomic.Bool
 	tagChecksTicking       bool
+
+	watchingBackgroundPush atomic.Bool
 }
 
 const (
@@ -1171,6 +1173,8 @@ func (self *RefreshHelper) refreshBranches(captured capturedBranchState, waitFor
 		self.c.Log.Error(err)
 	}
 
+	self.resumeBackgroundPush(branches, env)
+
 	// Render only once the refreshed worktrees and remotes are in the model. The
 	// branches view shows the worktrees against the branches, and the pull
 	// request icons come from the remotes (see performRefresh).
@@ -1229,6 +1233,42 @@ func (self *RefreshHelper) refreshBranches(captured capturedBranchState, waitFor
 	// Return the freshly-loaded branches so the caller can hand them to the PR
 	// fetch without reading them back from the (bounce-written) model.
 	return branches
+}
+
+func (self *RefreshHelper) resumeBackgroundPush(branches []*models.Branch, env refreshEnv) {
+	if self.watchingBackgroundPush.Load() || lo.SomeBy(branches, func(branch *models.Branch) bool {
+		return self.c.State().GetItemOperation(branch) != types.ItemOperationNone
+	}) {
+		return
+	}
+
+	pushingNames := env.git.Sync.RunningBackgroundPushBranches()
+	if len(pushingNames) == 0 {
+		if err := env.git.Sync.TakeBackgroundPushResult(); err != nil {
+			self.c.OnUIThread(func() error { return err })
+		}
+		return
+	}
+
+	pushing := lo.Filter(branches, func(branch *models.Branch, _ int) bool {
+		return lo.Contains(pushingNames, branch.Name)
+	})
+	if len(pushing) == 0 || !self.watchingBackgroundPush.CompareAndSwap(false, true) {
+		return
+	}
+
+	for _, branch := range pushing {
+		self.c.State().SetItemOperation(branch, types.ItemOperationPushing)
+	}
+
+	self.c.OnUIThread(func() error {
+		return WithInlineStatusOnItems(self.c, pushing, types.ItemOperationPushing, context.LOCAL_BRANCHES_CONTEXT_KEY, func(gocui.Task) error {
+			defer self.watchingBackgroundPush.Store(false)
+			err := env.git.Sync.WaitForBackgroundPush()
+			self.c.RefreshFromWorker(types.RefreshOptions{})
+			return err
+		})
+	})
 }
 
 func (self *RefreshHelper) refreshFilesAndSubmodules(captured capturedFilesState, env refreshEnv) error {
