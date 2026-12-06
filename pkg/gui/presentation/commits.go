@@ -9,6 +9,7 @@ import (
 	"github.com/jesseduffield/lazygit/pkg/commands/git_commands"
 	"github.com/jesseduffield/lazygit/pkg/commands/models"
 	"github.com/jesseduffield/lazygit/pkg/common"
+	"github.com/jesseduffield/lazygit/pkg/gui/glyphs"
 	"github.com/jesseduffield/lazygit/pkg/gui/presentation/authors"
 	"github.com/jesseduffield/lazygit/pkg/gui/presentation/graph"
 	"github.com/jesseduffield/lazygit/pkg/gui/presentation/icons"
@@ -494,7 +495,7 @@ func displayCommit(
 
 	divergenceString := ""
 	if commit.Divergence != models.DivergenceNone {
-		divergenceString = hashColor.Sprint(lo.Ternary(commit.Divergence == models.DivergenceLeft, "↑", "↓"))
+		divergenceString = hashColor.Sprint(lo.Ternary(commit.Divergence == models.DivergenceLeft, glyphs.Ahead, glyphs.Behind))
 	} else if icons.IsIconEnabled() {
 		divergenceString = hashColor.Sprint(icons.IconForCommit(commit))
 	}
@@ -549,7 +550,7 @@ func displayCommit(
 		rebaseFromHere := style.FgYellow.Sprint(common.Tr.MarkedCommitMarker)
 		mark = fmt.Sprintf("%s ", rebaseFromHere)
 	} else if !willBeRebased {
-		willBeRebased := style.FgYellow.Sprint("✓")
+		willBeRebased := style.FgYellow.Sprint(glyphs.Selected)
 		mark = fmt.Sprintf("%s ", willBeRebased)
 	}
 

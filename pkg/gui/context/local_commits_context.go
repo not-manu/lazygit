@@ -11,6 +11,7 @@ import (
 	"github.com/jesseduffield/lazygit/pkg/commands/models"
 	"github.com/jesseduffield/lazygit/pkg/config"
 	"github.com/jesseduffield/lazygit/pkg/gocui"
+	"github.com/jesseduffield/lazygit/pkg/gui/glyphs"
 	"github.com/jesseduffield/lazygit/pkg/gui/presentation"
 	"github.com/jesseduffield/lazygit/pkg/gui/presentation/graph"
 	"github.com/jesseduffield/lazygit/pkg/gui/style"
@@ -471,6 +472,9 @@ func shouldShowGraph(c *ContextCommon) bool {
 }
 
 func commitGraphSymbolSet(c *ContextCommon) graph.SymbolSet {
+	if glyphs.IsASCII() {
+		return graph.BoxDrawingSymbols
+	}
 	switch c.UserConfig().Gui.CommitGraphStyle {
 	case "detailed":
 		return graph.BranchDrawingSymbols

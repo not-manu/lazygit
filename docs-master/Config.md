@@ -300,6 +300,12 @@ gui:
   # NerdFontsVersion is not empty.
   showFileIcons: true
 
+  # If true, draw plain ASCII instead of unicode symbols: '+' and '-' for
+  # collapsed and expanded directories, '*' for commits in the graph, '^' and 'v'
+  # for ahead and behind, '=' for an up-to-date branch, '#' for the scrollbar, and
+  # so on.
+  asciiGlyphs: false
+
   # How the commit graph is drawn.
   # One of: 'auto' (default) | 'classic' | 'detailed'
   # 'detailed' connects the lines to the commit circles, and shows exactly where
@@ -344,7 +350,7 @@ gui:
   screenMode: normal
 
   # Window border style.
-  # One of 'rounded' (default) | 'single' | 'double' | 'hidden' | 'bold'
+  # One of 'rounded' (default) | 'single' | 'double' | 'hidden' | 'bold' | 'ascii'
   border: rounded
 
   # If true, show a seriously epic explosion animation when nuking the working

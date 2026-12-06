@@ -145,6 +145,8 @@ type Gui struct {
 	replayedEvents replayedEvents
 	playRecording  bool
 
+	ScrollbarRune rune
+
 	tabClickBindings         []*tabClickBinding
 	viewMouseBindings        []*ViewMouseBinding
 	lastClick                *clickInfo
@@ -1335,7 +1337,7 @@ func (g *Gui) drawFrameEdges(v *View, fgColor, bgColor Attribute) {
 			g.SetRune(v.x0, y, runeV, fgColor, bgColor)
 		}
 		if v.x1 > -1 && v.x1 < g.maxX {
-			runeToPrint := calcScrollbarRune(showScrollbar, realScrollbarStart, realScrollbarEnd, y, runeV)
+			runeToPrint := calcScrollbarRune(showScrollbar, realScrollbarStart, realScrollbarEnd, y, runeV, g.ScrollbarRune)
 
 			g.SetRune(v.x1, y, runeToPrint, fgColor, bgColor)
 		}
@@ -1343,10 +1345,13 @@ func (g *Gui) drawFrameEdges(v *View, fgColor, bgColor Attribute) {
 }
 
 func calcScrollbarRune(
-	showScrollbar bool, scrollbarStart int, scrollbarEnd int, position int, runeV rune,
+	showScrollbar bool, scrollbarStart int, scrollbarEnd int, position int, runeV rune, scrollbarRune rune,
 ) rune {
 	if showScrollbar && (position >= scrollbarStart && position <= scrollbarEnd) {
-		return '▐'
+		if scrollbarRune == 0 {
+			return '▐'
+		}
+		return scrollbarRune
 	}
 
 	return runeV
