@@ -179,7 +179,7 @@ type GuiConfig struct {
 	NerdFontsVersion string `yaml:"nerdFontsVersion" jsonschema:"enum=2,enum=3,enum="`
 	// If true (default), file icons are shown in the file views. Only relevant if NerdFontsVersion is not empty.
 	ShowFileIcons bool `yaml:"showFileIcons"`
-	// If true, draw plain ASCII instead of unicode symbols: '+' and '-' for collapsed and expanded directories, '*' for commits in the graph, '^' and 'v' for ahead and behind, '=' for an up-to-date branch, '#' for the scrollbar, and so on.
+	// If true, draw plain ASCII instead of unicode symbols: '+' and '-' for collapsed and expanded directories, '*' for commits in the graph, '^' and 'v' for ahead and behind, '=' for an up-to-date branch, '#' for the scrollbar ('|' when the border is hidden), and so on.
 	AsciiGlyphs bool `yaml:"asciiGlyphs"`
 	// How the commit graph is drawn.
 	// One of: 'auto' (default) | 'classic' | 'detailed'

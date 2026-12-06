@@ -302,8 +302,8 @@ gui:
 
   # If true, draw plain ASCII instead of unicode symbols: '+' and '-' for
   # collapsed and expanded directories, '*' for commits in the graph, '^' and 'v'
-  # for ahead and behind, '=' for an up-to-date branch, '#' for the scrollbar, and
-  # so on.
+  # for ahead and behind, '=' for an up-to-date branch, '#' for the scrollbar ('|'
+  # when the border is hidden), and so on.
   asciiGlyphs: false
 
   # How the commit graph is drawn.
