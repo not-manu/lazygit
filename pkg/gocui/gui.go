@@ -895,17 +895,10 @@ func (q *userEventQueue) dequeue() (userEvent, bool) {
 }
 
 // HoldFrames stops frames from reaching the terminal until ReleaseFrames is
-// called or the timeout passes, whichever comes first. Used at startup so the
-// first frame shown is a populated one rather than empty panels filling in.
-// Must be called before MainLoop.
-func (g *Gui) HoldFrames(timeout time.Duration) {
+// called. Used at startup so the first frame shown is a populated one rather
+// than empty panels filling in. Must be called before MainLoop.
+func (g *Gui) HoldFrames() {
 	g.framesHeld = true
-	time.AfterFunc(timeout, func() {
-		g.UpdateBackground(func(*Gui) error {
-			g.ReleaseFrames()
-			return nil
-		})
-	})
 }
 
 // ReleaseFrames lets frames reach the terminal again; the next flush shows the

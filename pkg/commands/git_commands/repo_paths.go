@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"github.com/go-errors/errors"
 	"github.com/jesseduffield/lazygit/pkg/commands/oscommands"
@@ -93,6 +94,34 @@ func MockRepoPaths(currentPath string) *RepoPaths {
 	}
 }
 
+var primedRepoPaths struct {
+	mutex sync.Mutex
+	dir   string
+	paths *RepoPaths
+}
+
+// PrimeRepoPaths hands paths that were just looked up for dir to the next
+// GetRepoPaths call, saving a git call at startup, where the app and the git
+// command layer would otherwise both look up the same repo back to back. The
+// next call consumes it either way, so it can never go stale.
+func PrimeRepoPaths(dir string, paths *RepoPaths) {
+	primedRepoPaths.mutex.Lock()
+	defer primedRepoPaths.mutex.Unlock()
+	primedRepoPaths.dir = dir
+	primedRepoPaths.paths = paths
+}
+
+func takePrimedRepoPaths(dir string) *RepoPaths {
+	primedRepoPaths.mutex.Lock()
+	defer primedRepoPaths.mutex.Unlock()
+	paths := primedRepoPaths.paths
+	primedRepoPaths.paths = nil
+	if primedRepoPaths.dir != dir {
+		return nil
+	}
+	return paths
+}
+
 func GetRepoPaths(
 	cmd oscommands.ICmdObjBuilder,
 	version *GitVersion,
@@ -100,6 +129,9 @@ func GetRepoPaths(
 	cwd, err := os.Getwd()
 	if err != nil {
 		return nil, err
+	}
+	if paths := takePrimedRepoPaths(cwd); paths != nil {
+		return paths, nil
 	}
 	return GetRepoPathsForDir(cwd, cmd)
 }

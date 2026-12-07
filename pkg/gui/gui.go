@@ -163,6 +163,10 @@ type Gui struct {
 	integrationTest integrationTypes.IntegrationTest
 
 	afterLayoutFuncs chan func() error
+
+	// Closed once the first populated frame is on screen (see showFirstFrame).
+	firstFrameShown chan struct{}
+	firstFrameOnce  sync.Once
 }
 
 type StateAccessor struct {
@@ -821,6 +825,7 @@ func NewGui(
 
 		InitialDir:       initialDir,
 		afterLayoutFuncs: make(chan func() error, 1000),
+		firstFrameShown:  make(chan struct{}),
 
 		itemOperations: make(map[string]types.ItemOperation),
 	}
@@ -1031,7 +1036,15 @@ func (gui *Gui) Run(startArgs appTypes.StartArgs) error {
 	gui.integrationTest = startArgs.IntegrationTest
 
 	if gui.integrationTest == nil && !gui.c.InDemo() {
-		gui.g.HoldFrames(startupFrameHoldTimeout)
+		gui.g.HoldFrames()
+		time.AfterFunc(startupFrameHoldTimeout, func() {
+			gui.g.UpdateBackground(func(*gocui.Gui) error {
+				gui.showFirstFrame()
+				return nil
+			})
+		})
+	} else {
+		gui.showFirstFrame()
 	}
 
 	err = gui.g.MainLoop()
@@ -1164,6 +1177,18 @@ var isFirstRefreshAfterStartup = true
 // slow repo still shows its UI rather than a blank screen.
 const startupFrameHoldTimeout = 400 * time.Millisecond
 
+// showFirstFrame ends the startup frame hold and lets the work that was waiting
+// for it (auto-fetch, pull requests) start, so it doesn't compete with the
+// initial refresh for CPU. Safe to call more than once; must run on the UI
+// thread.
+func (gui *Gui) showFirstFrame() {
+	gui.firstFrameOnce.Do(func() {
+		gui.c.Log.Info("showing first frame")
+		gui.g.ReleaseFrames()
+		close(gui.firstFrameShown)
+	})
+}
+
 func (gui *Gui) loadNewRepo() error {
 	if err := gui.updateRecentRepoList(); err != nil {
 		return err
@@ -1186,7 +1211,8 @@ func (gui *Gui) loadNewRepo() error {
 		// frames, so the UI appears populated instead of filling in panel by
 		// panel (see HoldFrames in Run).
 		options.BatchUIUpdates = true
-		options.AfterBatchApplied = gui.g.ReleaseFrames
+		options.AfterBatchApplied = gui.showFirstFrame
+		options.DeferPullRequestsUntil = gui.firstFrameShown
 	} else {
 		options.BatchUIUpdates = true
 		refresh = gui.c.RefreshBlockingInput

@@ -106,6 +106,7 @@ func (self *BackgroundRoutineMgr) startBackgroundRoutines() {
 
 func (self *BackgroundRoutineMgr) startBackgroundFetch() {
 	self.gui.waitForIntro.Wait()
+	<-self.gui.firstFrameShown
 
 	fetch := func(firstTimeOrRetriggered bool) error {
 		// Capture what the fetch needs from the gui's per-repo state in a

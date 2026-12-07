@@ -128,6 +128,10 @@ func NewApp(config config.AppConfigurer, test integrationTypes.IntegrationTest, 
 		return app, err
 	}
 
+	if repoPaths != nil {
+		git_commands.PrimeRepoPaths(dirName, repoPaths)
+	}
+
 	// used for testing purposes
 	if os.Getenv("SHOW_RECENT_REPOS") == "true" {
 		showRecentRepos = true

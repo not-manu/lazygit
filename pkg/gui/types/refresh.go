@@ -75,6 +75,10 @@ type RefreshOptions struct {
 	// guarded against repo switches, so it must not touch repo state.
 	AfterBatchApplied func()
 
+	// If set, the pull requests scope waits for this channel to close before
+	// talking to the network, so it doesn't slow down the rest of the refresh.
+	DeferPullRequestsUntil <-chan struct{}
+
 	// Set this when the refresh doesn't invalidate the main view's current
 	// content, so refreshing the side context needn't render it again.
 	SkipMainViewUpdate bool

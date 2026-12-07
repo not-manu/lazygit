@@ -508,6 +508,9 @@ func (self *RefreshHelper) performRefresh(options types.RefreshOptions, calledFr
 		prEnv.background = true
 		self.c.OnWorkerBackground(func(gocui.Task) error {
 			branchesAndRemotesWg.Wait()
+			if options.DeferPullRequestsUntil != nil {
+				<-options.DeferPullRequestsUntil
+			}
 
 			t := time.Now()
 			// Use the branches and remotes the loads above stashed, not
