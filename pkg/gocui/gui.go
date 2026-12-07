@@ -168,6 +168,10 @@ type Gui struct {
 	// rather than polling or sleeping a fixed interval.
 	loopExited chan struct{}
 
+	// While true, frames are drawn into the back buffer but not shown, so the
+	// terminal keeps its previous contents. See HoldFrames.
+	framesHeld bool
+
 	// BgColor and FgColor allow to configure the background and foreground
 	// colors of the GUI.
 	BgColor, FgColor, FrameColor Attribute
@@ -888,6 +892,26 @@ func (q *userEventQueue) dequeue() (userEvent, bool) {
 		q.events = q.events[1:]
 	}
 	return ev, true
+}
+
+// HoldFrames stops frames from reaching the terminal until ReleaseFrames is
+// called or the timeout passes, whichever comes first. Used at startup so the
+// first frame shown is a populated one rather than empty panels filling in.
+// Must be called before MainLoop.
+func (g *Gui) HoldFrames(timeout time.Duration) {
+	g.framesHeld = true
+	time.AfterFunc(timeout, func() {
+		g.UpdateBackground(func(*Gui) error {
+			g.ReleaseFrames()
+			return nil
+		})
+	})
+}
+
+// ReleaseFrames lets frames reach the terminal again; the next flush shows the
+// current state. Must be called on the UI thread.
+func (g *Gui) ReleaseFrames() {
+	g.framesHeld = false
 }
 
 // Update enqueues f for the UI loop to run on its next iteration. Multiple
@@ -1621,7 +1645,9 @@ func (g *Gui) flush() error {
 		g.draw(v)
 	}
 
-	Screen.Show()
+	if !g.framesHeld {
+		Screen.Show()
+	}
 	return nil
 }
 
@@ -1639,7 +1665,9 @@ func (g *Gui) flushContentOnly(views []*View) {
 		g.draw(v)
 	}
 
-	Screen.Show()
+	if !g.framesHeld {
+		Screen.Show()
+	}
 }
 
 func viewsToRedrawContentOnly(views []*View) []*View {

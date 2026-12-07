@@ -1030,6 +1030,10 @@ func (gui *Gui) Run(startArgs appTypes.StartArgs) error {
 	// setting here so we can use it in layout.go
 	gui.integrationTest = startArgs.IntegrationTest
 
+	if gui.integrationTest == nil && !gui.c.InDemo() {
+		gui.g.HoldFrames(startupFrameHoldTimeout)
+	}
+
 	err = gui.g.MainLoop()
 	if errors.Is(err, gocui.ErrQuit) {
 		// Give the focused context a chance to clean up before we tear down the app.
@@ -1156,6 +1160,10 @@ func (gui *Gui) runSubprocess(cmdObj *oscommands.CmdObj) error {
 
 var isFirstRefreshAfterStartup = true
 
+// How long startup may hold frames back waiting for the first refresh, so a
+// slow repo still shows its UI rather than a blank screen.
+const startupFrameHoldTimeout = 400 * time.Millisecond
+
 func (gui *Gui) loadNewRepo() error {
 	if err := gui.updateRecentRepoList(); err != nil {
 		return err
@@ -1174,6 +1182,11 @@ func (gui *Gui) loadNewRepo() error {
 	refresh := gui.c.Refresh
 	if isFirstRefreshAfterStartup {
 		isFirstRefreshAfterStartup = false
+		// Land every panel in the same frame and only then start showing
+		// frames, so the UI appears populated instead of filling in panel by
+		// panel (see HoldFrames in Run).
+		options.BatchUIUpdates = true
+		options.AfterBatchApplied = gui.g.ReleaseFrames
 	} else {
 		options.BatchUIUpdates = true
 		refresh = gui.c.RefreshBlockingInput

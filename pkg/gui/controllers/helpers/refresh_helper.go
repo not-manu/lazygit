@@ -546,6 +546,9 @@ func (self *RefreshHelper) performRefresh(options types.RefreshOptions, calledFr
 				for _, bounce := range bounces {
 					bounce()
 				}
+				if options.AfterBatchApplied != nil {
+					options.AfterBatchApplied()
+				}
 				return nil
 			})
 		}

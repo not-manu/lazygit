@@ -70,6 +70,11 @@ type RefreshOptions struct {
 	// letting each scope update the UI as soon as it's done.
 	BatchUIUpdates bool
 
+	// With BatchUIUpdates, called on the UI thread right after the batched
+	// updates have been applied, in the same frame. Unlike Then it isn't
+	// guarded against repo switches, so it must not touch repo state.
+	AfterBatchApplied func()
+
 	// Set this when the refresh doesn't invalidate the main view's current
 	// content, so refreshing the side context needn't render it again.
 	SkipMainViewUpdate bool
