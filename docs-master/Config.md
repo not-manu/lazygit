@@ -679,6 +679,12 @@ os:
   # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#using-aliases-or-functions-in-shell-commands
   shellFunctionsFile: ""
 
+  # If set, quitting runs this shell command in the background instead of exiting
+  # lazygit, without waiting for it.
+  # Useful to keep lazygit running in a tmux popup and just hide it, e.g. `tmux
+  # detach-client`.
+  quitCommand: ""
+
 # If true, don't display introductory popups upon opening Lazygit.
 disableStartupPopups: false
 

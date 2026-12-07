@@ -405,7 +405,23 @@ func (gui *Gui) onNewRepo(startArgs appTypes.StartArgs, contextKey types.Context
 			}
 
 			gui.c.Log.Info("Receiving focus - refreshing")
-			gui.helpers.Refresh.Refresh(types.RefreshOptions{DontBlockRepoSwitch: true})
+			// Files are what usually changed while we were away, and refreshing
+			// them alone is much faster than alongside every other scope, so
+			// show them first and refresh the rest right after.
+			gui.c.OnWorkerBackground(func(gocui.Task) error {
+				gui.c.RefreshFromWorker(types.RefreshOptions{
+					Scope:               []types.RefreshableView{types.FILES},
+					DontBlockRepoSwitch: true,
+				})
+				gui.c.RefreshFromWorker(types.RefreshOptions{
+					Scope: []types.RefreshableView{
+						types.COMMITS, types.BRANCHES, types.STASH, types.REFLOG, types.TAGS,
+						types.REMOTES, types.WORKTREES, types.STATUS, types.BISECT_INFO, types.PULL_REQUESTS,
+					},
+					DontBlockRepoSwitch: true,
+				})
+				return nil
+			})
 			return reloadErr
 		}
 

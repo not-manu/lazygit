@@ -743,6 +743,10 @@ type OSConfig struct {
 	// A shell startup file containing shell aliases or shell functions. This will be sourced before running any shell commands, so that shell functions are available in the `:` command prompt or even in custom commands.
 	// See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#using-aliases-or-functions-in-shell-commands
 	ShellFunctionsFile string `yaml:"shellFunctionsFile"`
+
+	// If set, quitting runs this shell command in the background instead of exiting lazygit, without waiting for it.
+	// Useful to keep lazygit running in a tmux popup and just hide it, e.g. `tmux detach-client`.
+	QuitCommand string `yaml:"quitCommand,omitempty"`
 }
 
 type CustomCommandAfterHook struct {

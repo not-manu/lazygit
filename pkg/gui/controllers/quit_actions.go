@@ -1,6 +1,8 @@
 package controllers
 
 import (
+	"os/exec"
+
 	"github.com/jesseduffield/lazygit/pkg/gocui"
 	"github.com/jesseduffield/lazygit/pkg/gui/types"
 )
@@ -20,6 +22,15 @@ func (self *QuitActions) QuitWithoutChangingDirectory() error {
 }
 
 func (self *QuitActions) quitAux() error {
+	if quitCommand := self.c.UserConfig().OS.QuitCommand; quitCommand != "" {
+		cmd := exec.Command("sh", "-c", quitCommand)
+		if err := cmd.Start(); err != nil {
+			return err
+		}
+		go func() { _ = cmd.Wait() }()
+		return nil
+	}
+
 	if self.c.State().GetUpdating() {
 		return self.confirmQuitDuringUpdate()
 	}
